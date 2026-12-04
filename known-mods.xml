@@ -1,12 +1,12 @@
 <knownMods schemaVersion="1">
     <!-- Most Recent Versions of Known Mods/UCE Only Mods-->
-    <mod id="ItsFrosti.SpeedrunningMod" version="1.4.0" sha256="6bf0ded946521a1e73e0f7ea8a39811fde051388f4442b11b33e46ca4b04baf6" UCE="true"> <target version="September2018" /> </mod>
+    <mod id="ItsFrosti.SpeedrunningMod" version="1.4.1" sha256="006d3526ff6266aaebd5c9730bddf55b964930939ccab3ae6d0bc4223d8d4a50" UCE="true"> <target version="September2018" /> </mod>
     <mod id="ItsFrosti.OptimizationsMod" version="1.1.0" sha256="e2408fe77500940fe5e26c446b16ba62598c59037df36cefa0f67a2af0fa7318" UCE="true"> <target version="September2018" /> <target version="December2021" /> </mod>
-
-    <!-- Past Mods that are still Verified -->
     
+    <!-- Past Mods that are still Verified -->
     <!-- Speedrun Mod (Race + BetterRNG) -->
     <!-- No Older Speedrunning Mod before 1.3.3 Because of Server/Account and Leaderboard Verification Reasons -->    
+    <mod id="ItsFrosti.SpeedrunningMod" version="1.4.0" sha256="6bf0ded946521a1e73e0f7ea8a39811fde051388f4442b11b33e46ca4b04baf6" UCE="true"> <target version="September2018" /> </mod>
     <mod id="ItsFrosti.SpeedrunningMod" version="1.3.3" sha256="2ac23ee6ab63184095e22b63fc65ff1d416d5b25bac6b3da33e16a951119a1f0" UCE="true"> <target version="September2018" /> </mod>
     <!-- Optimizations Mod -->
     <!-- No Older Optimization Mod before 1.1.0 Because of Cure Clip lag through wall glitch was possible -->
