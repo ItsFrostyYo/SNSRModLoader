@@ -10,6 +10,7 @@ namespace SNSRModLoader.Updater
 {
     internal static class Program
     {
+        [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int MessageBoxW(IntPtr owner, string text, string title, uint flags);
         private static string game, work;
         private static readonly object logGate = new object();

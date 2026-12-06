@@ -70,21 +70,16 @@ The title stays white. On the same line, its parenthesized status is green **(Mo
 | Unknown | Red | Not allowed on any leaderboard |
 | Conflicted | Orange | Blocked from loading; conflicts must be resolved |
 
-Verified and known entries match the exact plugin ID, registration version, DLL SHA-256 and game target. **UCE permission comes only from `known-mods.xml`, never from the mod.** The lists are fetched into memory and never installed or cached in the game folder. Names remain red until verification or UCE approval is confirmed. With `checkVerifiedMods=false`, **every mod name is red, including conflicts**; conflict detection, warnings and blocking still apply. All-verified loads produce no classification warning and skip the known-list request. Classification is informational; leaderboard moderators decide whether a submission is accepted.
+Verified and known entries match the exact plugin ID, registration version, DLL SHA-256 and game target. **UCE permission comes only from `known-mods.xml`, never from the mod.** The lists are fetched into memory and never installed or cached in the game folder. Names remain red until verification or UCE approval is confirmed. Catalog URLs are compiled into the loader and every launch checks the lists. All-verified loads produce no classification warning and skip the known-list request. Classification is informational; leaderboard moderators decide whether a submission is accepted.
 
 After startup, a background update check can offer loader and opted-in mod updates together. Accept the prompt, let downloading finish, close the game normally, and wait for the success message before restarting. Updates preserve settings and existing configuration. Failed writes attempt to roll back the batch. Updating a mod does not automatically verify its new DLL.
 
-Edit `Mods/Loader/Config/loader.ini` to change these options. Missing options use their defaults.
+`Mods/Loader/Config/loader.ini` has only these settings. Verification and loader/mod update checks always run and their source URLs are compiled into the loader.
 
 | Option | Default | Effect |
 | --- | --- | --- |
 | `enabled` | `true` | Enable managed loader startup |
-| `checkVerifiedMods` | `true` | Check both verified and known lists; `false` skips their requests and popups without granting approval |
-| `checkForUpdates` | `true` | Check for loader updates |
-| `checkForModUpdates` | `true` | Check mods whose authors opted in |
-| `verifiedModsUrl` | Embedded repository URL | Override the verified-list endpoint |
-| `knownModsUrl` | Embedded repository URL | Override the known-list endpoint |
-| `updateManifestUrl` | Embedded repository URL | Override the loader-update endpoint |
+| `showWarningPopups` | `false` | Show plugin and verification warning dialogs during launch |
 
 Startup and plugin details are in `Mods/Loader/loader.log` and `bootstrap.log`; update details are in `updater.log`. To uninstall, close the game and remove this loader's `winhttp.dll` and `Mods/Loader`. Keep your mod DLLs and `Mods/Settings` to preserve them.
 

@@ -24,10 +24,12 @@ namespace SNSRModLoader.Runtime
                     }
                     if (page.Length > 0) pages.Add(page);
                     for (int i = 0; i < pages.Count; i++)
-                        MessageBoxW(IntPtr.Zero, pages[i] + "Full details: Mods/Loader/loader.log", "SNSRModLoader warnings" + (pages.Count > 1 ? " (" + (i + 1) + "/" + pages.Count + ")" : ""), 0x30);
+                        MessageBoxW(GetForegroundWindow(), pages[i] + "Full details: Mods/Loader/loader.log", "SNSRModLoader warnings" + (pages.Count > 1 ? " (" + (i + 1) + "/" + pages.Count + ")" : ""), 0x30);
                 }
             });
         }
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int MessageBoxW(IntPtr window, string message, string caption, uint flags);
     }

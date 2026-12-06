@@ -15,9 +15,8 @@ namespace SNSRModLoader.Runtime
 #if SNSR_DIAGNOSTICS
             if (Environment.GetEnvironmentVariable("SNSR_SMOKE_TEST") == "1") return;
 #endif
-            var url = settings.Get("checkForUpdates", true) ? settings.Get("updateManifestUrl", "") : "";
-            if (url.Length == 0 && settings.Get("checkForUpdates", true)) url = OnlineSources.Get("updateManifestUrl");
-            var checkMods = settings.Get("checkForModUpdates", true);
+            var url = OnlineSources.Get("updateManifestUrl");
+            const bool checkMods = true;
             var mods = candidates.GroupBy(m => m.Id, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() == 1).Select(g => g.First()).ToArray();
             if (url.Length == 0 && !mods.Any(m => checkMods && m.AutomaticUpdate)) return;
             var game = Path.GetDirectoryName(Path.GetDirectoryName(loader));

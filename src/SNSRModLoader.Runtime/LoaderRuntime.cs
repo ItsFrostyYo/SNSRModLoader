@@ -30,6 +30,7 @@ namespace SNSRModLoader.Runtime
         public static VerificationState VerificationStatus { get; private set; }
         public static VerificationState KnownVerificationStatus { get; private set; }
         public static bool VerificationChecksEnabled { get; private set; }
+        internal static bool ShowWarningPopups { get; private set; }
         private static int startupWarnings;
         internal static int Revision;
         private static int reportedWarnings;
@@ -101,14 +102,12 @@ namespace SNSRModLoader.Runtime
                     }
                 }
                 Write("Startup complete. Loaded " + Loaded.Count + " plugin(s). Registry eligibility: " + Eligible);
-                ShowWarnings();
                 var settings = new SettingsFile(Path.Combine(Path.Combine(loader, "Config"), "loader.ini"));
+                ShowWarningPopups = settings.Get("showWarningPopups", false);
                 startupWarnings = Warnings.Count;
-                VerificationChecksEnabled = settings.Get("checkVerifiedMods", true);
-                var verificationUrl = settings.Get("verifiedModsUrl", "");
-                var knownUrl = settings.Get("knownModsUrl", "");
-                behaviour.BeginVerification(verificationUrl.Length > 0 ? verificationUrl : OnlineSources.Get("verifiedModsUrl"),
-                    knownUrl.Length > 0 ? knownUrl : OnlineSources.Get("knownModsUrl"), mods, VerificationChecksEnabled);
+                ShowWarnings();
+                VerificationChecksEnabled = true;
+                behaviour.BeginVerification(OnlineSources.Get("verifiedModsUrl"), OnlineSources.Get("knownModsUrl"), mods, true);
                 LoaderUpdates.Begin(loader, settings, Game, updateCandidates);
             }
             catch (Exception ex) { Warn("Loader startup failed: " + ex); ShowWarnings(); }
@@ -128,7 +127,7 @@ namespace SNSRModLoader.Runtime
 #if SNSR_DIAGNOSTICS
             if (Environment.GetEnvironmentVariable("SNSR_SMOKE_TEST") == "1") { Write("Diagnostic: external Windows warning dialog suppressed for automated smoke test."); return; }
 #endif
-            ExternalDialogs.Show(pending);
+            if (ShowWarningPopups) ExternalDialogs.Show(pending);
         }
         internal static void ApplyVerification(ModCatalogResult result)
         {
