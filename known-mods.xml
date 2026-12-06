@@ -3,7 +3,7 @@
     <mod id="ItsFrosti.SpeedrunningMod" version="1.5.0" sha256="46870f5acf8646ad5989aa40a4b81ad3c658112dd202f322479fdaf4743fa1cf" UCE="true"> <target version="September2018" /> </mod>
     <mod id="ItsFrosti.OptimizationsMod" version="1.1.0" sha256="e2408fe77500940fe5e26c446b16ba62598c59037df36cefa0f67a2af0fa7318" UCE="true"> <target version="September2018" /> <target version="December2021" /> </mod>
     <!-- NON UCE -->
-    <mod id="ItsFrosti.SpeedrunRandomizer" version="1.0.1" sha256="fe3700743484f40bdce613fe24885253551268374e9af21d99c4ea42ff25c1bd" UCE="false"> <target version="September2018" /> </mod>
+    <mod id="ItsFrosti.SpeedrunRandomizer" version="1.1.1" sha256="0638beb938e244d2c31001bb1966c53e9bcc89befed1569a023eadbb320247ca" UCE="false"> <target version="September2018" /> </mod>
 
     <!-- Past Mods that are still Verified -->
     <!-- Speedrun Mod (Race + BetterRNG) -->
