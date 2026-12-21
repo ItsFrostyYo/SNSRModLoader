@@ -30,6 +30,13 @@ namespace SNSRModLoader
         }
         public static GameVersion Detect(string assemblyPath)
         { return DetectHash(ReadEmbedded("game-builds.xml"), Hash(assemblyPath)); }
+        public static GameVersion DetectInstalled(string managed)
+        {
+            var game = Detect(Path.Combine(managed, "Assembly-CSharp.dll"));
+            bool zero = string.Equals(new DirectoryInfo(managed).Parent.Name, "SubnauticaZero_Data", StringComparison.OrdinalIgnoreCase);
+            if (game != GameVersion.Unknown && GameTargets.BelowZero(game) == zero) return game;
+            return zero ? GameVersion.UnregisteredBelowZero : GameVersion.UnregisteredSubnautica;
+        }
         public static GameVersion DetectHash(XmlDocument registry, string hash)
         {
             foreach (XmlElement build in registry.SelectNodes("/gameBuilds/build"))
@@ -53,7 +60,7 @@ namespace SNSRModLoader
                 if (mod.GetAttribute("id") != id || mod.GetAttribute("version") != version ||
                     !string.Equals(mod.GetAttribute("sha256"), sha256, StringComparison.OrdinalIgnoreCase)) continue;
                 foreach (XmlElement target in mod.SelectNodes("target"))
-                    if (target.GetAttribute("version") == game.ToString()) return mod;
+                    if (GameTargets.Matches(GameTargets.Parse(target.GetAttribute("version")), game)) return mod;
             }
             return null;
         }
@@ -65,6 +72,10 @@ namespace SNSRModLoader
                 case GameVersion.December2021: return "December 2021";
                 case GameVersion.March2023: return "March 2023";
                 case GameVersion.October2025: return "October 2025";
+                case GameVersion.BelowZeroAugust2021: return "Below Zero August 2021";
+                case GameVersion.BelowZeroOctober2025: return "Below Zero October 2025";
+                case GameVersion.UnregisteredBelowZero: return "Below Zero (unregistered build)";
+                case GameVersion.UnregisteredSubnautica: return "Subnautica (unregistered build)";
                 default: return "Unknown build";
             }
         }

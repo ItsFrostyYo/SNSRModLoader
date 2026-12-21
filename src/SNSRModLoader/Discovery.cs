@@ -88,10 +88,10 @@ namespace SNSRModLoader
                             }
                         }
                         info.Targets = targets.Distinct().ToArray();
-                        if (targets.Count == 0 || targets.Any(v => v == GameVersion.Unknown || !Enum.IsDefined(typeof(GameVersion), v))) throw new InvalidOperationException("Declare TargetVersion or TargetVersions using supported game versions.");
+                        if (targets.Count == 0 || targets.Any(v => !GameTargets.Valid(v))) throw new InvalidOperationException("Declare TargetVersion or TargetVersions using supported game versions.");
                         if (updateCandidate != null) updateCandidate(info);
-                        if (!targets.Contains(game)) { warning(Path.GetFileName(path) + " (" + info.Name + ") does not target " + Registry.DisplayName(game) + "; skipped."); continue; }
-                        if (game == GameVersion.September2018 && assembly.MainModule.RuntimeVersion.StartsWith("v4")) throw new InvalidOperationException("2018 plugins must target .NET 3.5, not the newer CLR.");
+                        if (!targets.Any(t => GameTargets.Matches(t, game))) { warning(Path.GetFileName(path) + " (" + info.Name + ") does not target " + Registry.DisplayName(game) + "; skipped."); continue; }
+                        if ((game == GameVersion.September2018 || Environment.Version.Major < 4) && assembly.MainModule.RuntimeVersion.StartsWith("v4")) throw new InvalidOperationException("Plugins on this runtime must target .NET 3.5, not the newer CLR.");
                         candidates.Add(info);
                     }
                 }

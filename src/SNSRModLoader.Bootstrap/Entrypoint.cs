@@ -21,7 +21,9 @@ namespace SNSRModLoader.Bootstrap
             loader = Path.GetDirectoryName(typeof(Entrypoint).Assembly.Location);
             try
             {
-                managed = Path.Combine(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(loader)), "Subnautica_Data"), "Managed");
+                var root = Path.GetDirectoryName(Path.GetDirectoryName(loader));
+                var data = File.Exists(Path.Combine(root, "SubnauticaZero.exe")) ? "SubnauticaZero_Data" : "Subnautica_Data";
+                managed = Path.Combine(Path.Combine(root, data), "Managed");
                 AppDomain.CurrentDomain.AssemblyResolve += Resolve;
                 Initialize();
             }
@@ -53,10 +55,9 @@ namespace SNSRModLoader.Bootstrap
         {
             var configPath = Path.Combine(Path.Combine(loader, "Config"), "loader.ini");
             if (!new SettingsFile(configPath).Get("enabled", true)) return;
-            var gameDll = Path.Combine(managed, "Assembly-CSharp.dll");
-            var game = Registry.Detect(gameDll);
-            if (game == GameVersion.Unknown) throw new NotSupportedException("Unknown Assembly-CSharp SHA-256 " + Registry.Hash(gameDll) + ". Plugins were not loaded. Register this exact game build in a loader release.");
-            var unityPath = Path.Combine(managed, game == GameVersion.September2018 ? "UnityEngine.dll" : "UnityEngine.CoreModule.dll");
+            var game = Registry.DetectInstalled(managed);
+            var unityPath = Path.Combine(managed, "UnityEngine.CoreModule.dll");
+            if (!File.Exists(unityPath)) unityPath = Path.Combine(managed, "UnityEngine.dll");
             using (var unity = AssemblyDefinition.ReadAssembly(unityPath))
             {
                 var module = unity.MainModule;

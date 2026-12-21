@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SNSRModLoader.Runtime
 {
-    // Start is shared by all four builds. The game's own coroutine decides when
+    // Start is shared by the registered builds. The game's own coroutine decides when
     // loading has finished and deactivates this object; never duplicate its waits.
     [HarmonyPatch(typeof(uGUI_BuildWatermark), "Start")]
     internal static class NativeWatermarkStart

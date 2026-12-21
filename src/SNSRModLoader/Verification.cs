@@ -73,8 +73,8 @@ namespace SNSRModLoader
                 if (mod.SelectNodes("target").Count == 0) throw new FormatException("Verified mod has no game targets.");
                 foreach (XmlElement target in mod.SelectNodes("target"))
                 {
-                    var game = (GameVersion)Enum.Parse(typeof(GameVersion), target.GetAttribute("version"));
-                    if (game == GameVersion.Unknown || !Enum.IsDefined(typeof(GameVersion), game)) throw new FormatException("Invalid verified-mod game target.");
+                    var game = GameTargets.Parse(target.GetAttribute("version"));
+                    if (!GameTargets.Valid(game)) throw new FormatException("Invalid verified-mod game target.");
                 }
             }
             return document;

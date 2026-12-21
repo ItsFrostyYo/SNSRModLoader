@@ -1,6 +1,6 @@
 ﻿# SNSRModLoader
 
-A minimal mod loader for four versions of **Subnautica**, running on **Windows x64 / Unity Mono**. September 2018 is the primary compatibility baseline.
+A minimal mod loader for **Subnautica** and **Subnautica: Below Zero**, running on **Windows x64 / Unity Mono**. September 2018 is the primary compatibility baseline.
 
 [Download releases](https://github.com/ItsFrostyYo/SNSRModLoader/releases) · [Verified mods](verified-mods.xml) · [Known mods](known-mods.xml)
 
@@ -14,10 +14,10 @@ A minimal mod loader for four versions of **Subnautica**, running on **Windows x
 
 1. Close Subnautica.
 2. Download the latest `SNSRModLoader-VERSION-win-x64.zip` from **Releases**.
-3. Extract the ZIP into your game folder, next to `Subnautica.exe`.
+3. Extract the ZIP into your game folder, next to `Subnautica.exe` or `SubnauticaZero.exe`.
 4. Launch Subnautica normally.
 
-Use a game installation containing one of the supported builds below. Remove any other mod loader before installing SNSRModLoader; an existing `winhttp.dll` may belong to another loader. The external updater requires **Windows .NET Framework 4.7.2 or newer**.
+Install the same ZIP separately in each game folder. Remove any other mod loader before installing SNSRModLoader; an existing `winhttp.dll` may belong to another loader. The external updater requires **Windows .NET Framework 4.7.2 or newer**.
 
 ```text
 Subnautica/
@@ -95,7 +95,14 @@ Startup and plugin details are in `Mods/Loader/loader.log` and `bootstrap.log`; 
 | Native-font watermark and mod classification | ✔️ | ✔️ | ✔️ | ✔️ |
 | Loader and opted-in single-DLL mod updates | ✔️ | ✔️ | ✔️ | ✔️ |
 
-✔️ means supported for the registered game builds. A mod must declare each version it supports and use game APIs compatible with those versions. A shared DLL is possible, but declaring multiple targets does not adapt changed game APIs. Unregistered or modified game assemblies are rejected.
+#### Below Zero version compatibility chart
+
+| Game release | Plugin target |
+| --- | --- |
+| August 2021 | `BelowZeroAugust2021` |
+| October 2025 | `BelowZeroOctober2025` |
+
+Both games share the same loader, plugin API, Harmony support, watermark and updater. Other Windows x64 Mono builds can load matching wildcard plugins on a best-effort basis. The Unity runtime and game APIs still need to be compatible. A wildcard does not confer leaderboard approval.
 
 #### Platform and mod compatibility chart
 
@@ -112,13 +119,13 @@ Startup and plugin details are in `Mods/Loader/loader.log` and `bootstrap.log`; 
 | Unported BepInEx / QModManager plugins | ❌ | A loader-specific port is required |
 | Unity IL2CPP | ❌ | Mono only |
 | Windows x86, macOS, Linux or ARM | ❌ | No supported loader build |
-| Other games or standalone .NET / XNA applications | ❌ | Subnautica only |
+| Other games or standalone .NET / XNA applications | ❌ | Subnautica and Below Zero only |
 
 ## API documentation
 
 The plugin SDK is **`SNSRModLoader.dll`**, in namespace **`SNSRModLoader`**. Reference it and `0Harmony.dll` from `Mods/Loader`, with **Copy Local disabled**. Reference the matching game/Unity assemblies only as needed, also with Copy Local disabled.
 
-Target **.NET Framework 3.5** for September 2018 or a DLL shared across all four versions. Compile against the oldest game APIs you intend to support. A plugin referencing a newer loader API than the installed loader is skipped with an update warning. The Bootstrap and Runtime assemblies implement loader internals; normal plugins use the SDK and `PluginContext`.
+Target **.NET Framework 3.5** for September 2018 or a DLL shared across all six registered versions. Compile against the oldest game APIs you intend to support. A plugin referencing a newer loader API than the installed loader is skipped with an update warning. The Bootstrap and Runtime assemblies implement loader internals; normal plugins use the SDK and `PluginContext`.
 
 ### What mods can do
 
@@ -211,7 +218,33 @@ Use either a single target or a list:
 | `September2018 = 1` | September 2018 |
 | `December2021 = 2` | December 2021 |
 | `March2023 = 3` | March 2023 |
-| `October2025 = 4` | October 2025 |
+| `October2025 = 4` | Subnautica October 2025 |
+| `BelowZeroAugust2021 = 5` | Below Zero August 2021 |
+| `BelowZeroOctober2025 = 6` | Below Zero October 2025 |
+| `Any = 100` | Both games, including unregistered builds |
+| `AnySubnautica = 101` | Every original Subnautica build |
+| `AnyBelowZero = 102` | Every Below Zero build |
+| `UnregisteredSubnautica = 200` | Runtime only, original game with an unrecognized hash |
+| `UnregisteredBelowZero = 201` | Runtime only, Below Zero with an unrecognized hash |
+
+From v1.1.0, choose one declaration per plugin. Each row is a separate example.
+
+| Intended compatibility | C# attribute |
+| --- | --- |
+| Both games, any build | `[TargetVersion(GameVersion.Any)]` |
+| Only Subnautica, any build | `[TargetVersion(GameVersion.AnySubnautica)]` |
+| Only Below Zero, any build | `[TargetVersion(GameVersion.AnyBelowZero)]` |
+| Selected builds of both games | `[TargetVersions(GameVersion.September2018, GameVersion.BelowZeroAugust2021)]` |
+| Any Subnautica and one Below Zero release | `[TargetVersions(GameVersion.AnySubnautica, GameVersion.BelowZeroOctober2025)]` |
+
+In mod update, verified and known XML, use `<target version="any" />`, `<target version="AnySubnautica" />` or `<target version="AnyBelowZero" />`. Target names are case-insensitive. Repeat the element inside the same entry to select multiple builds, for example both October releases.
+
+```xml
+<target version="October2025" />
+<target version="BelowZeroOctober2025" />
+```
+
+Keep the mod's own version numeric. Use `minimumLoaderVersion="1.1.0"` for updates using these targets. The loader checks the installed DLL, update manifest, downloaded DLL and approval lists independently. `context.GameVersion` reports the detected build even when the plugin targets `Any`.
 
 Missing targets, undefined values and unsupported targets are rejected. September 2018 also rejects plugins compiled for the newer CLR.
 
@@ -415,6 +448,7 @@ Identity and update-source fields in `PluginInfo` are strings, including `Versio
 | `Registry.Read(Stream stream)` | Parse XML with DTD/external-entity resolution disabled |
 | `Registry.ReadEmbedded(string name)` | Read an embedded registry resource; missing resources throw |
 | `Registry.Detect(string assemblyPath)` | Detect the game from its assembly hash; unregistered hashes return `Unknown`, file errors still throw |
+| `Registry.DetectInstalled(string managed)` | Resolve the build or game-specific unregistered value from the Managed directory |
 | `Registry.DetectHash(XmlDocument registry, string hash)` | Match a hash against a game-build registry |
 | `Registry.DisplayName(GameVersion game)` | Return the human-readable game release |
 | `Registry.IsVerified(XmlDocument registry, string id, string version, string sha256, GameVersion game)` | Match an exact verified entry |

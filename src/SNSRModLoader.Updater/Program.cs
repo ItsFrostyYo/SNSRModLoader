@@ -12,7 +12,7 @@ namespace SNSRModLoader.Updater
     {
         [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int MessageBoxW(IntPtr owner, string text, string title, uint flags);
-        private static string game, work;
+        private static string game, work, executable;
         private static readonly object logGate = new object();
         private static void Log(string message)
         { try { lock (logGate) File.AppendAllText(Path.Combine(game, "Mods", "Loader", "updater.log"), DateTime.UtcNow.ToString("o") + " " + message + Environment.NewLine); } catch { } }
@@ -22,7 +22,8 @@ namespace SNSRModLoader.Updater
             {
                 if (args.Length != 5 || (args[0] != "--check" && args[0] != "--apply" && args[0] != "--check-batch" && args[0] != "--apply-batch")) return;
                 game = Path.GetFullPath(args[1]);
-                if (!File.Exists(Path.Combine(game, "Subnautica.exe"))) throw new IOException("Game executable not found.");
+                executable = File.Exists(Path.Combine(game, "SubnauticaZero.exe")) ? "SubnauticaZero" : "Subnautica";
+                if (!File.Exists(Path.Combine(game, executable + ".exe"))) throw new IOException("Game executable not found.");
                 using (var mutex = new Mutex(false, "Local\\SNSRModLoader.Update." + StableId(game)))
                 {
                     bool acquired;
@@ -70,11 +71,11 @@ namespace SNSRModLoader.Updater
             var expected = Path.Combine(Path.GetTempPath(), "SNSRModLoader") + Path.DirectorySeparatorChar;
             if (!work.StartsWith(expected, StringComparison.OrdinalIgnoreCase) || !string.Equals(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), work, StringComparison.OrdinalIgnoreCase)) throw new IOException("Invalid update staging location.");
             var batch = UpdateBatch.ReadStaged(work, game, Assembly.GetExecutingAssembly().GetName().Version);
-            MessageBoxW(IntPtr.Zero, "Updates are ready:\n\n" + batch.Summary() + "\n\nClose Subnautica normally when ready. All updates will install together after the game finishes closing.", "SNSRModLoader updates ready", 0x40);
+            MessageBoxW(IntPtr.Zero, "Updates are ready:\n\n" + batch.Summary() + "\n\nClose the game normally when ready. All updates will install together after the game finishes closing.", "SNSRModLoader updates ready", 0x40);
             WaitForGame(args);
             batch.Install(work, game);
             Log("Installed complete update batch:\n" + batch.Summary());
-            MessageBoxW(IntPtr.Zero, "All prepared updates were installed successfully.\n\nYou can now restart Subnautica.", "SNSRModLoader updated", 0x40);
+            MessageBoxW(IntPtr.Zero, "All prepared updates were installed successfully.\n\nYou can now restart the game.", "SNSRModLoader updated", 0x40);
             CleanupWork();
         }
         private static void WaitForGame(string[] args)
@@ -85,10 +86,10 @@ namespace SNSRModLoader.Updater
                     if (process.StartTime.ToUniversalTime().Ticks == long.Parse(args[3])) process.WaitForExit();
             }
             catch (ArgumentException) { }
-            foreach (var process in Process.GetProcessesByName("Subnautica"))
+            foreach (var process in Process.GetProcessesByName(executable))
             using (process)
             {
-                try { if (string.Equals(process.MainModule.FileName, Path.Combine(game, "Subnautica.exe"), StringComparison.OrdinalIgnoreCase)) throw new IOException("This game was restarted before the update. Close it and retry on next launch."); }
+                try { if (string.Equals(process.MainModule.FileName, Path.Combine(game, executable + ".exe"), StringComparison.OrdinalIgnoreCase)) throw new IOException("This game was restarted before the update. Close it and retry on next launch."); }
                 catch (System.ComponentModel.Win32Exception) { throw new IOException("Cannot confirm the game is closed; update cancelled."); }
             }
             var checker = work == null ? null : Path.Combine(work, "checker.txt");
@@ -150,11 +151,11 @@ namespace SNSRModLoader.Updater
             var update = UpdatePackage.Parse(File.ReadAllBytes(Path.Combine(work, "manifest.xml")), UpdatePackage.ManifestUrl(File.ReadAllText(Path.Combine(work, "source.txt"))));
             // Revalidate the archive in the applying process too.
             update.Extract(Path.Combine(work, "package.zip"), Path.Combine(work, "stage"));
-            MessageBoxW(IntPtr.Zero, "SNSRModLoader " + update.Version + " is ready.\n\nClose Subnautica normally to install the update. You can continue playing until then. This updater will wait for the game to finish closing.", "SNSRModLoader update ready", 0x40);
+            MessageBoxW(IntPtr.Zero, "SNSRModLoader " + update.Version + " is ready.\n\nClose the game normally to install the update. You can continue playing until then. This updater will wait for the game to finish closing.", "SNSRModLoader update ready", 0x40);
             WaitForGame(args);
             update.Install(Path.Combine(work, "stage"), game);
             Log("Updated complete loader package to " + update.Version + ". Restart the game.");
-            MessageBoxW(IntPtr.Zero, "SNSRModLoader " + update.Version + " was installed successfully.\n\nYou can now restart Subnautica.", "SNSRModLoader updated", 0x40);
+            MessageBoxW(IntPtr.Zero, "SNSRModLoader " + update.Version + " was installed successfully.\n\nYou can now restart the game.", "SNSRModLoader updated", 0x40);
             CleanupWork();
         }
         private static byte[] Download(Uri uri, int limit, bool release)

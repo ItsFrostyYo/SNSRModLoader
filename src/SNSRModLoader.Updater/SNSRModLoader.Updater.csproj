@@ -2,6 +2,7 @@
   <PropertyGroup><TargetFramework>net472</TargetFramework><OutputType>WinExe</OutputType></PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mono.Cecil" Version="0.10.4" />
+    <Compile Include="../SNSRModLoader/GameTargets.cs" Link="GameTargets.cs" />
     <Compile Include="../SNSRModLoader/UpdateSource.cs" Link="UpdateSource.cs" />
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />

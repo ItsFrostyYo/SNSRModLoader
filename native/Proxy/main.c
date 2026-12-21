@@ -1,4 +1,4 @@
-/* Subnautica-only bootstrap derived from UnityDoorstop 3.4.0.0 (CC0).
+/* Subnautica and Below Zero bootstrap derived from UnityDoorstop 3.4.0.0 (CC0).
  * Hooks Unity Mono startup; no root INI, IL2CPP or alternate runtimes.
  */
 #include "winapi_util.h"
@@ -59,7 +59,7 @@ BOOL WINAPI DllEntry(HINSTANCE instance, DWORD reason, LPVOID reserved) {
     wchar_t *exe = NULL;
     size_t length = get_module_path(NULL, &exe, NULL, 0);
     wchar_t *file = get_file_name(exe, length, TRUE);
-    if (lstrcmpiW(file, L"Subnautica.exe") != 0) { free(file); free(exe); return TRUE; }
+    if (lstrcmpiW(file, L"Subnautica.exe") != 0 && lstrcmpiW(file, L"SubnauticaZero.exe") != 0) { free(file); free(exe); return TRUE; }
     wchar_t *folder = get_folder_name(exe, length, TRUE);
     size_t folder_length = wcslen(folder);
     const wchar_t suffix[] = L"\\Mods\\Loader\\SNSRModLoader.Bootstrap.dll";

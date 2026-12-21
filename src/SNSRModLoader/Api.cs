@@ -5,8 +5,6 @@ using HarmonyLib;
 
 namespace SNSRModLoader
 {
-    public enum GameVersion { Unknown = 0, September2018 = 1, December2021 = 2, March2023 = 3, October2025 = 4 }
-
     [AttributeUsage(AttributeTargets.Class, Inherited = false)]
     public sealed class SNSRModLoaderAttribute : Attribute
     {

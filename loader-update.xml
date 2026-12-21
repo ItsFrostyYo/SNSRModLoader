@@ -1,8 +1,8 @@
-<loaderUpdate schemaVersion="1" version="1.0.7" url="https://github.com/ItsFrostyYo/SNSRModLoader/releases/download/v1.0.7/SNSRModLoader-1.0.7-win-x64.zip" sha256="9a8964bafb3e630a6f437dfbbb8118b08efaff9ac1e0ba2eb08ae4c4ba95b49a">
+<loaderUpdate schemaVersion="1" version="1.1.0" url="https://github.com/ItsFrostyYo/SNSRModLoader/releases/download/v1.1.0/SNSRModLoader-1.1.0-win-x64.zip" sha256="b0fc13334e0cebe79113ebea76a96b99122af94ff3248e6ed1809e4c5604806a">
   <file path="Mods/Loader/0Harmony.dll" sha256="1a21cc03424fc82c3dd1346905d16494536b9595ae4162228d99fb7c285c1031" />
   <file path="Mods/Loader/Config/loader.ini" sha256="55d51ff6fba9ec95157675f8e5c0bf0c2e3a0b24b8afe05d5e94872264a03188" />
   <file path="Mods/Loader/installed-files.txt" sha256="22513c3e5ccd179425ef0b2d7ffe0133f6518fd1d091634e0d724ad14beceda1" />
-  <file path="Mods/Loader/installed-proxy.sha256" sha256="7ba75775982575005d6b09dee88443f214ca53c63cb80e02433db765d0c14b5c" />
+  <file path="Mods/Loader/installed-proxy.sha256" sha256="44cfa07ca9a388418562d4723b11ad05d5a0258febfb9011d08ab2d7c79a4296" />
   <file path="Mods/Loader/Licenses/harmonyx.txt" sha256="1aaf59a35b7d0bc58cdc4ffe303558974ad5acae6700ba9e04a182e9f6cb5c8b" />
   <file path="Mods/Loader/Licenses/Mono.Cecil.txt" sha256="13d58ecbed676511c0c4c4009bff107025e50007ff5e7901dc562700ec62509e" />
   <file path="Mods/Loader/Licenses/MonoMod.txt" sha256="0b64833222e3c6a426ad29362d26334619fe02eaf2b89ea9c37805521896c920" />
@@ -15,9 +15,9 @@
   <file path="Mods/Loader/Mono.Cecil.Rocks.dll" sha256="54ac539fb5ddc8b44c0e9acd0fcb7324f89d1a072edf8ebc1b06dd691e3d3927" />
   <file path="Mods/Loader/MonoMod.RuntimeDetour.dll" sha256="40e49bb314391cd7bddc2644f8553eeba92c194b940836b103df16955c464e0c" />
   <file path="Mods/Loader/MonoMod.Utils.dll" sha256="9d1495f147ac93c4f81f84538c1a326e8f8a6aefc78d6289d798f3ce1162c5e9" />
-  <file path="Mods/Loader/SNSRModLoader.Bootstrap.dll" sha256="6aacf5dbe1905ad86dbd2abf9c3bda04db9a5b01cd1ee30dc380b05b34b9949c" />
-  <file path="Mods/Loader/SNSRModLoader.dll" sha256="4c1cc7de1859bf61471cd5f9adcb678d6921cd82809a0e77407b7c8668c33c4d" />
-  <file path="Mods/Loader/SNSRModLoader.Runtime.dll" sha256="1443f351c2d34eb55dff0d534882ff28d3d91eb2871be13236a4c3ff38e1c4f4" />
-  <file path="Mods/Loader/SNSRModLoader.Updater.exe" sha256="b9fde7b61f0286344dab6b9e6e1bdedd015773e5ba4f660fee4fe563665ca6e5" />
-  <file path="winhttp.dll" sha256="9a15180e0e6d890d8a3d483620822f0c349376e868e0bee299acf37f61f44598" />
+  <file path="Mods/Loader/SNSRModLoader.Bootstrap.dll" sha256="e4af8125e09fc1f5978ad129abb05459dbdb00ede988ccb649a441eac67690cf" />
+  <file path="Mods/Loader/SNSRModLoader.dll" sha256="4d29b25f963c370816050f8af7c66a9edcdf140a49ae9f14d87df445c5a68f15" />
+  <file path="Mods/Loader/SNSRModLoader.Runtime.dll" sha256="e6d19eb9ba6bc7e4ae2f81cec4b0fcba390ad509bae8023d8496485b074186c7" />
+  <file path="Mods/Loader/SNSRModLoader.Updater.exe" sha256="66123daae76813f078bef952e01a15bfa9da29276759c9383de952a388a2cb8b" />
+  <file path="winhttp.dll" sha256="ca90debeee44c1ee04402821329579e386e7f3d5a8bbf6958dcb6fd6dc8a3f74" />
 </loaderUpdate>

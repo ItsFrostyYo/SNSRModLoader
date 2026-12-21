@@ -4,4 +4,6 @@
   <build version="December2021" sha256="064517bdc1230ff471c7c9fc76fcb0d3e61e2a4e7392d7bd3bf9469297bdd637" />
   <build version="March2023" sha256="450caad45063ca5965b74e88a029de834dab323ad57fb23b83831d6b179dbeb9" />
   <build version="October2025" sha256="3d4d4ee8153d9adefc8a63e516822755716d03dd17bf52b87ecdc39206d62bbd" />
+  <build version="BelowZeroAugust2021" sha256="422b2504908e6db999af6909122467b3cf942bca1f5a19e1e6966ef9a9f6fe06" />
+  <build version="BelowZeroOctober2025" sha256="8893317746763226cf8f3976c73e8905ff52c0ea2a9d9ae09fb29fef1b9dd93a" />
 </gameBuilds>

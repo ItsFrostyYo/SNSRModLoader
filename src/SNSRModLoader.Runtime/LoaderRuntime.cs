@@ -50,14 +50,14 @@ namespace SNSRModLoader.Runtime
                 log = new StreamWriter(Path.Combine(loader, "loader.log"), false) { AutoFlush = true };
                 PluginLogger.Sink = Write;
                 HarmonyAudit.Install();
-                Game = Registry.Detect(Path.Combine(Path.Combine(Path.Combine(Path.GetDirectoryName(mods), "Subnautica_Data"), "Managed"), "Assembly-CSharp.dll"));
-                if (Game == GameVersion.Unknown) throw new NotSupportedException("Unknown game build; refusing to load plugins.");
+                Game = Registry.DetectInstalled(Path.Combine(Application.dataPath, "Managed"));
                 Write("SNSRModLoader " + typeof(Plugin).Assembly.GetName().Version + " | " + Registry.DisplayName(Game) + " | Unity " + Application.unityVersion);
                 var host = new GameObject("SNSRModLoader");
                 Object.DontDestroyOnLoad(host);
                 host.AddComponent<SceneCleanerPreserve>();
                 var behaviour = host.AddComponent<LoaderHost>();
-                behaviour.InstallWatermarkHooks();
+                try { behaviour.InstallWatermarkHooks(); }
+                catch (Exception ex) { Warn("Watermark unavailable: " + ex.Message); }
                 var updateCandidates = new List<PluginInfo>();
                 var infos = Discovery.Scan(mods, Game, Warn, updateCandidates.Add);
                 Conflicted.AddRange(updateCandidates.Where(p => p.Status == PluginStatus.Conflicted));

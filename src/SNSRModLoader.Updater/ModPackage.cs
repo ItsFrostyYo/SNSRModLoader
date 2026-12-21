@@ -20,7 +20,6 @@ namespace SNSRModLoader.Updater
         }
         internal static bool Hash(string value) { return Regex.IsMatch(value ?? "", "^[a-fA-F0-9]{64}$"); }
         internal static bool Id(string value) { return Regex.IsMatch(value ?? "", @"^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$"); }
-        internal static readonly string[] Games = { "September2018", "December2021", "March2023", "October2025" };
     }
     internal sealed class ModRequest
     {
@@ -39,8 +38,8 @@ namespace SNSRModLoader.Updater
             if (new FileInfo(file).Length > 1024 * 1024) throw new InvalidDataException("Update request too large.");
             var xml = UpdateXml.Read(File.ReadAllBytes(file));
             var root = xml.DocumentElement;
-            if (root == null || root.Name != "updateRequest" || root.GetAttribute("schemaVersion") != "1" || !UpdateXml.Games.Contains(root.GetAttribute("gameVersion"))) throw new InvalidDataException("Invalid batch update request.");
-            var result = new BatchRequest { Game = root.GetAttribute("gameVersion"), LoaderManifest = root.GetAttribute("loaderManifestUrl"), LoaderSelected = root.GetAttribute("loaderSelected") == "true" };
+            if (root == null || root.Name != "updateRequest" || root.GetAttribute("schemaVersion") != "1" || !GameTargets.RunningGame(GameTargets.Parse(root.GetAttribute("gameVersion")))) throw new InvalidDataException("Invalid batch update request.");
+            var result = new BatchRequest { Game = GameTargets.Parse(root.GetAttribute("gameVersion")).ToString(), LoaderManifest = root.GetAttribute("loaderManifestUrl"), LoaderSelected = root.GetAttribute("loaderSelected") == "true" };
             var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (XmlElement mod in root.SelectNodes("mod"))
@@ -70,8 +69,8 @@ namespace SNSRModLoader.Updater
             if (root == null || root.Name != "modUpdate" || root.GetAttribute("schemaVersion") != "1" || root.GetAttribute("id") != installed.Id || !UpdateXml.Hash(root.GetAttribute("sha256"))) throw new InvalidDataException("Invalid mod update identity/schema/hash.");
             var result = new ModPackage { Id = installed.Id, Version = new Version(root.GetAttribute("version")), Download = new Uri(root.GetAttribute("url")), Hash = root.GetAttribute("sha256"), Installed = installed,
                 MinimumLoader = new Version(root.HasAttribute("minimumLoaderVersion") ? root.GetAttribute("minimumLoaderVersion") : "1.0.2") };
-            var targets = root.SelectNodes("target").Cast<XmlElement>().Select(t => t.GetAttribute("version")).ToArray();
-            if (targets.Length == 0 || targets.Any(t => !UpdateXml.Games.Contains(t)) || !targets.Contains(game)) throw new InvalidDataException("Mod update does not support this game version.");
+            var targets = root.SelectNodes("target").Cast<XmlElement>().Select(t => GameTargets.Parse(t.GetAttribute("version"))).ToArray();
+            if (targets.Any(t => !GameTargets.Valid(t)) || !targets.Any(t => GameTargets.Matches(t, GameTargets.Parse(game)))) throw new InvalidDataException("Mod update does not support this game version.");
             foreach (XmlNode child in root.ChildNodes) if (child is XmlElement && child.Name != "target") throw new InvalidDataException("Unexpected mod manifest element.");
             if (result.Download.Scheme != "https" || result.Download.Host != "github.com" || !result.Download.IsDefaultPort || result.Download.UserInfo != "" || result.Download.Query != "" || result.Download.Fragment != "" ||
                 !result.Download.AbsolutePath.StartsWith("/" + installed.Repository + "/releases/download/", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Mod DLL must be a release asset in the declared repository.");
@@ -86,7 +85,7 @@ namespace SNSRModLoader.Updater
                 resolver.AddSearchDirectory(Path.Combine(Path.GetDirectoryName(loader), "Settings", Id));
                 using (var assembly = AssemblyDefinition.ReadAssembly(file, new ReaderParameters { AssemblyResolver = resolver }))
                 {
-                    if (assembly.MainModule.Kind != ModuleKind.Dll || (game == "September2018" && assembly.MainModule.RuntimeVersion.StartsWith("v4"))) throw new InvalidDataException("Updated DLL uses an unsupported runtime.");
+                    if (assembly.MainModule.Kind != ModuleKind.Dll || (assembly.MainModule.RuntimeVersion.StartsWith("v4") && LegacyRuntime(game, loader))) throw new InvalidDataException("Updated DLL uses an unsupported runtime.");
                     var plugins = assembly.MainModule.Types.Where(t => t.CustomAttributes.Any(a => a.AttributeType.FullName == "SNSRModLoader.SNSRModLoaderAttribute")).ToArray();
                     if (plugins.Length != 1 || !plugins[0].IsPublic || plugins[0].IsAbstract || plugins[0].HasGenericParameters) throw new InvalidDataException("Updated DLL has no unique public plugin.");
                     bool derivesPlugin = false;
@@ -122,10 +121,18 @@ namespace SNSRModLoader.Updater
                 }
             }
         }
+        private static bool LegacyRuntime(string game, string loader)
+        {
+            var version = GameTargets.Parse(game);
+            if (GameTargets.IsBuild(version)) return version == GameVersion.September2018;
+            var root = Directory.GetParent(loader).Parent.FullName;
+            var data = GameTargets.BelowZero(version) ? "SubnauticaZero_Data" : "Subnautica_Data";
+            return System.Reflection.AssemblyName.GetAssemblyName(Path.Combine(root, data, "Managed", "mscorlib.dll")).Version.Major < 4;
+        }
         private static bool Supports(int target, string game)
         {
-            if (target < 1 || target > UpdateXml.Games.Length) throw new InvalidDataException("Invalid DLL game target.");
-            return target == Array.IndexOf(UpdateXml.Games, game) + 1;
+            if (!GameTargets.Valid((GameVersion)target)) throw new InvalidDataException("Invalid DLL game target.");
+            return GameTargets.Matches((GameVersion)target, GameTargets.Parse(game));
         }
     }
 }
