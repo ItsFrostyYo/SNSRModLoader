@@ -1,6 +1,6 @@
 <knownMods schemaVersion="1">
     <!-- Most Recent Versions of Known Mods/UCE Only Mods -->
-    <mod id="ItsFrosti.SpeedrunningMod" version="1.7.1" sha256="1ab51430d7373d6b3f5291779b474a4b2de0a1cd698ea6f0ab30518b5610feec" UCE="true"> <target version="September2018" /> <target version="October2025" /> </mod>
+    <mod id="ItsFrosti.SpeedrunningMod" version="1.7.2" sha256="c89bf4522d79e61b874abe3805abda994dcf4468a9ffbd365d19c00dec1a8be9" UCE="true"> <target version="September2018" /> <target version="October2025" /> </mod>
     <mod id="ItsFrosti.OptimizationsMod" version="1.3.0" sha256="3d1651d08ba68796abfa2a86c280500df467df341573031b1c1109f88acfae1e" UCE="true"> <target version="September2018" /> <target version="December2021" /> <target version="March2023" /> <target version="October2025" /> </mod>
     <!-- NON UCE -->
     
